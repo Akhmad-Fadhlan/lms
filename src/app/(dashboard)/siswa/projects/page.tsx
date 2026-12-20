@@ -1,10 +1,14 @@
-import Link from 'next/link';
-import { Award, Calendar, Cpu, FolderKanban, Trophy } from 'lucide-react';
+import { Award, Cpu, Trophy } from 'lucide-react';
 import { requireUserContext } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { calculateStudentGamification } from '@/services/gamification.service';
-import { formatDateId } from '@/lib/utils';
-import { Badge, Card, ProgressBar } from '@/components/ui/primitives';
+import { Badge, Card } from '@/components/ui/primitives';
+import {
+  SiswaProjectsClient,
+  type SiswaProjectItem,
+} from '@/components/features/projects/SiswaProjectsClient';
+
+export const dynamic = 'force-dynamic';
 
 export default async function SiswaProjectsPage() {
   const user = await requireUserContext(['SISWA', 'SUPER_ADMIN']);
@@ -13,11 +17,11 @@ export default async function SiswaProjectsPage() {
   const [projectsRes, subsRes, nilaiRes, microbitRes] = await Promise.all([
     supabase
       .from('projects')
-      .select('id, nama, deskripsi, jenis_project, teknologi, status, tanggal_selesai, mata_pelajaran(nama)')
+      .select('id, nama, jenis_project, status, tanggal_selesai, mata_pelajaran(nama)')
       .eq('campus_id', user.campusId)
       .in('status', ['AKTIF', 'SELESAI'])
       .order('tanggal_selesai', { ascending: false })
-      .limit(40),
+      .limit(120),
     user.siswaId
       ? supabase.from('submissions').select('id, project_id, status').eq('siswa_id', user.siswaId)
       : Promise.resolve({ data: [] }),
@@ -43,6 +47,37 @@ export default async function SiswaProjectsPage() {
     completedProjects: subs.filter((s) => s.status === 'DINILAI').length,
     totalSubmissions: subs.length,
     averageGrade: avgGrade,
+  });
+
+  const projectItems: SiswaProjectItem[] = projects.map((p) => {
+    const mapel = Array.isArray(p.mata_pelajaran) ? p.mata_pelajaran[0] : p.mata_pelajaran;
+    const mySub = subs.find((s) => s.project_id === p.id);
+    const progressState: SiswaProjectItem['progressState'] =
+      mySub?.status === 'DINILAI'
+        ? 'DINILAI'
+        : mySub?.status === 'DIREVISI'
+          ? 'REVISI'
+          : mySub
+            ? 'SUBMIT'
+            : 'BELUM';
+    const pct =
+      progressState === 'DINILAI'
+        ? 100
+        : progressState === 'SUBMIT'
+          ? 70
+          : progressState === 'REVISI'
+            ? 50
+            : 15;
+
+    return {
+      id: p.id,
+      nama: p.nama,
+      jenis_project: p.jenis_project,
+      mapelNama: mapel?.nama ?? 'Mapel PBL',
+      tanggal_selesai: p.tanggal_selesai,
+      progressState,
+      pct,
+    };
   });
 
   return (
@@ -97,9 +132,12 @@ export default async function SiswaProjectsPage() {
 
       {/* Micro:bit Progress Strip */}
       {(microbitRes.data?.length ?? 0) > 0 && (
-        <Card className="p-4 flex items-center justify-between gap-3 bg-emerald-50/60 dark:bg-emerald-950/30 border-emerald-200/80">
+        <Card
+          variant="clay"
+          className="p-4 flex items-center justify-between gap-3 bg-emerald-50/60 dark:bg-emerald-950/30 border-emerald-200/80"
+        >
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl clay-icon-emerald">
               <Cpu className="h-5 w-5" />
             </div>
             <div>
@@ -113,58 +151,8 @@ export default async function SiswaProjectsPage() {
         </Card>
       )}
 
-      {/* Projects Grid */}
-      <div className="space-y-3">
-        <h2 className="font-display text-lg font-bold">Project Aktif ({projects.length})</h2>
-        {projects.length === 0 ? (
-          <Card className="p-10 text-center">
-            <FolderKanban className="mx-auto h-8 w-8 text-emerald-600 mb-2" />
-            <p className="text-sm text-[var(--text-muted)]">
-              Belum ada project aktif pada kampus Anda.
-            </p>
-          </Card>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            {projects.map((p) => {
-              const mapel = Array.isArray(p.mata_pelajaran)
-                ? p.mata_pelajaran[0]
-                : p.mata_pelajaran;
-              const mySub = subs.find((s) => s.project_id === p.id);
-              const pct = mySub?.status === 'DINILAI' ? 100 : mySub ? 65 : 20;
-
-              return (
-                <Card key={p.id} className="p-5 flex flex-col justify-between gap-4 hover:border-emerald-300 transition-all">
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <Badge tone="teal">{p.jenis_project}</Badge>
-                      <Badge tone={mySub?.status === 'DINILAI' ? 'emerald' : 'amber'}>
-                        {mySub ? mySub.status : p.status}
-                      </Badge>
-                    </div>
-                    <h3 className="font-display text-base font-bold line-clamp-2">{p.nama}</h3>
-                    <p className="text-xs text-[var(--text-muted)]">
-                      {mapel?.nama ?? 'Mapel PBL'}
-                    </p>
-                    <ProgressBar value={pct} />
-                  </div>
-                  <div className="flex items-center justify-between pt-3 border-t border-[var(--border-subtle)] text-xs">
-                    <span className="inline-flex items-center gap-1.5 text-[var(--text-muted)]">
-                      <Calendar className="h-3.5 w-3.5 text-emerald-600" />
-                      {formatDateId(p.tanggal_selesai)}
-                    </span>
-                    <Link
-                      href={`/siswa/projects/${p.id}`}
-                      className="font-bold text-emerald-600 hover:underline"
-                    >
-                      Buka Project →
-                    </Link>
-                  </div>
-                </Card>
-              );
-            })}
-          </div>
-        )}
-      </div>
+      {/* Filterable Scannable Projects List */}
+      <SiswaProjectsClient projects={projectItems} />
     </div>
   );
 }

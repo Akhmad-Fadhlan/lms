@@ -4,16 +4,28 @@ import * as React from 'react';
 import Link from 'next/link';
 import {
   Calendar,
+  ChevronLeft,
+  ChevronRight,
   FolderKanban,
   LayoutGrid,
   List,
   Plus,
+  RotateCcw,
   Search,
+  SlidersHorizontal,
   X,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
-import { formatDateId } from '@/lib/utils';
-import { Badge, Button, Card, Input, Select, Textarea } from '@/components/ui/primitives';
+import { cn, formatDateId, formatNumber } from '@/lib/utils';
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  Input,
+  Select,
+  Textarea,
+} from '@/components/ui/primitives';
 
 export interface ProjectCardItem {
   readonly id: string;
@@ -24,7 +36,9 @@ export interface ProjectCardItem {
   readonly status: string | null;
   readonly tanggal_mulai: string;
   readonly tanggal_selesai: string;
+  readonly campusId: string;
   readonly campusNama: string;
+  readonly kelasId: string;
   readonly kelasNama: string;
   readonly mapelNama: string;
   readonly mapelId: string;
@@ -36,6 +50,17 @@ const STATUS_TONE: Record<string, 'emerald' | 'amber' | 'teal' | 'slate'> = {
   SELESAI: 'teal',
   ARSIP: 'slate',
 };
+
+const STATUS_LABEL: Record<string, string> = {
+  ALL: 'Semua',
+  AKTIF: 'Aktif',
+  DRAFT: 'Draft',
+  SELESAI: 'Selesai',
+  ARSIP: 'Arsip',
+};
+
+const PAGE_SIZE_TABLE = 15;
+const PAGE_SIZE_GRID = 12;
 
 export function ProjectsCatalog({
   initialProjects,
@@ -61,8 +86,11 @@ export function ProjectsCatalog({
   const [projects, setProjects] = React.useState<readonly ProjectCardItem[]>(initialProjects);
   const [search, setSearch] = React.useState('');
   const [statusFilter, setStatusFilter] = React.useState('ALL');
+  const [campusFilter, setCampusFilter] = React.useState('ALL');
+  const [kelasFilter, setKelasFilter] = React.useState('ALL');
   const [mapelFilter, setMapelFilter] = React.useState('ALL');
-  const [viewMode, setViewMode] = React.useState<'grid' | 'list'>('grid');
+  const [viewMode, setViewMode] = React.useState<'table' | 'grid'>('table');
+  const [page, setPage] = React.useState(1);
   const [createOpen, setCreateOpen] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
   const [feedback, setFeedback] = React.useState<string | null>(null);
@@ -71,7 +99,9 @@ export function ProjectsCatalog({
   const [nama, setNama] = React.useState('');
   const [deskripsi, setDeskripsi] = React.useState('');
   const [teknologi, setTeknologi] = React.useState('ESP32, Sensor, MQTT');
-  const [jenis, setJenis] = React.useState<'IOT' | 'ROBOTIK' | 'DESAIN' | 'GAME' | 'WEBSITE' | 'LAINNYA'>('IOT');
+  const [jenis, setJenis] = React.useState<
+    'IOT' | 'ROBOTIK' | 'DESAIN' | 'GAME' | 'WEBSITE' | 'LAINNYA'
+  >('IOT');
   const [campusId, setCampusId] = React.useState(defaultCampusId || campuses[0]?.id || '');
   const [kelasId, setKelasId] = React.useState(classes[0]?.id ?? '');
   const [mapelId, setMapelId] = React.useState(subjects[0]?.id ?? '');
@@ -80,18 +110,67 @@ export function ProjectsCatalog({
     new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10)
   );
 
-  const filtered = projects.filter((p) => {
-    const matchStatus = statusFilter === 'ALL' || p.status === statusFilter;
-    const matchMapel = mapelFilter === 'ALL' || p.mapelId === mapelFilter;
-    const q = search.toLowerCase();
-    const matchQ =
-      !q ||
-      p.nama.toLowerCase().includes(q) ||
-      p.kelasNama.toLowerCase().includes(q) ||
-      p.campusNama.toLowerCase().includes(q) ||
-      (p.teknologi ?? '').toLowerCase().includes(q);
-    return matchStatus && matchMapel && matchQ;
-  });
+  const availableClasses = React.useMemo(
+    () =>
+      campusFilter === 'ALL'
+        ? classes
+        : classes.filter((k) => k.campus_id === campusFilter),
+    [classes, campusFilter]
+  );
+
+  React.useEffect(() => {
+    setPage(1);
+  }, [search, statusFilter, campusFilter, kelasFilter, mapelFilter, viewMode]);
+
+  const counts = React.useMemo(
+    () => ({
+      ALL: projects.length,
+      AKTIF: projects.filter((p) => p.status === 'AKTIF').length,
+      DRAFT: projects.filter((p) => p.status === 'DRAFT').length,
+      SELESAI: projects.filter((p) => p.status === 'SELESAI').length,
+      ARSIP: projects.filter((p) => p.status === 'ARSIP').length,
+    }),
+    [projects]
+  );
+
+  const filtered = React.useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return projects.filter((p) => {
+      if (statusFilter !== 'ALL' && p.status !== statusFilter) return false;
+      if (campusFilter !== 'ALL' && p.campusId !== campusFilter) return false;
+      if (kelasFilter !== 'ALL' && p.kelasId !== kelasFilter) return false;
+      if (mapelFilter !== 'ALL' && p.mapelId !== mapelFilter) return false;
+      if (!q) return true;
+      return (
+        p.nama.toLowerCase().includes(q) ||
+        p.kelasNama.toLowerCase().includes(q) ||
+        p.campusNama.toLowerCase().includes(q) ||
+        p.mapelNama.toLowerCase().includes(q) ||
+        (p.teknologi ?? '').toLowerCase().includes(q)
+      );
+    });
+  }, [projects, search, statusFilter, campusFilter, kelasFilter, mapelFilter]);
+
+  const pageSize = viewMode === 'table' ? PAGE_SIZE_TABLE : PAGE_SIZE_GRID;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const startIndex = (safePage - 1) * pageSize;
+  const paginated = filtered.slice(startIndex, startIndex + pageSize);
+
+  const hasActiveFilters =
+    search.trim() !== '' ||
+    statusFilter !== 'ALL' ||
+    campusFilter !== 'ALL' ||
+    kelasFilter !== 'ALL' ||
+    mapelFilter !== 'ALL';
+
+  function resetFilters() {
+    setSearch('');
+    setStatusFilter('ALL');
+    setCampusFilter('ALL');
+    setKelasFilter('ALL');
+    setMapelFilter('ALL');
+  }
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -124,7 +203,7 @@ export function ProjectsCatalog({
 
     setSaving(false);
     if (error || !data) {
-      setFeedback(error?.message ?? 'Gagal membuat project');
+      setFeedback(error?.message ?? 'Gagal membuat proyek.');
       return;
     }
 
@@ -141,7 +220,9 @@ export function ProjectsCatalog({
         status: data.status,
         tanggal_mulai: data.tanggal_mulai,
         tanggal_selesai: data.tanggal_selesai,
+        campusId: data.campus_id,
         campusNama: cObj?.nama ?? '-',
+        kelasId: data.kelas_id,
         kelasNama: kObj?.nama ?? '-',
         mapelNama: mObj?.nama ?? '-',
         mapelId: data.mapel_id,
@@ -151,152 +232,329 @@ export function ProjectsCatalog({
     setNama('');
     setDeskripsi('');
     setCreateOpen(false);
-    setFeedback('Project baru berhasil dibuat dalam status DRAFT.');
+    setFeedback('Proyek baru berhasil dibuat dengan status Draft.');
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
+      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-emerald-600">
-            Kurikulum Project Based Learning
-          </p>
-          <h1 className="font-display text-2xl font-extrabold">
-            Daftar Project ({projects.length})
+          <h1 className="font-display text-2xl font-extrabold tracking-tight">
+            Daftar Proyek
           </h1>
-          <p className="text-sm text-[var(--text-muted)]">
-            Kelola proyek pembelajaran, indikator penilaian rubrik, dan materi praktik.
+          <p className="mt-1 text-sm text-[var(--text-muted)]">
+            Filter berdasarkan kampus, kelas, mata pelajaran, atau status untuk menemukan proyek dengan cepat.
           </p>
         </div>
         {canCreate && (
           <Button onClick={() => setCreateOpen(true)}>
             <Plus className="h-4 w-4" />
-            Project Baru
+            Proyek Baru
           </Button>
         )}
       </div>
 
       {feedback && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-medium text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200">
+        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-medium text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200">
           {feedback}
         </div>
       )}
 
-      {/* Filter Pills + Search */}
-      <div className="flex flex-col lg:flex-row gap-3 lg:items-center justify-between">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-          {['ALL', 'AKTIF', 'DRAFT', 'SELESAI', 'ARSIP'].map((st) => (
+      {/* Quick Status Tabs (Tactile Clay Pills) */}
+      <div className="flex flex-wrap items-center gap-2">
+        {(['ALL', 'AKTIF', 'DRAFT', 'SELESAI', 'ARSIP'] as const).map((st) => {
+          const active = statusFilter === st;
+          return (
             <button
               key={st}
+              type="button"
               onClick={() => setStatusFilter(st)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
-                statusFilter === st
-                  ? 'bg-emerald-600 text-white'
-                  : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]'
-              }`}
+              className={cn(
+                'inline-flex items-center gap-1.5 rounded-2xl px-3.5 py-2 text-xs font-bold transition-all cursor-pointer border',
+                active
+                  ? 'clay-btn-primary border-emerald-600'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]'
+              )}
             >
-              {st === 'ALL' ? 'Semua' : st}
+              <span>{STATUS_LABEL[st]}</span>
+              <span
+                className={cn(
+                  'rounded-full px-1.5 py-0.5 text-[10.5px] font-mono-num',
+                  active
+                    ? 'bg-white/20 text-white'
+                    : 'bg-[var(--bg-subtle)] text-[var(--text-muted)]'
+                )}
+              >
+                {formatNumber(counts[st])}
+              </span>
             </button>
-          ))}
-        </div>
+          );
+        })}
+      </div>
 
-        <div className="flex items-center gap-2">
-          <div className="relative flex-1 sm:w-64">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
+      {/* Unified Filter Bar */}
+      <Card variant="clay" className="p-4 space-y-3">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-12">
+          <div className="relative sm:col-span-2 lg:col-span-4">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari project, kelas, teknologi..."
-              className="pl-9"
+              placeholder="Cari nama proyek, kelas, atau teknologi..."
+              className="pl-10"
             />
           </div>
-          <Select
-            value={mapelFilter}
-            onChange={(e) => setMapelFilter(e.target.value)}
-            className="w-36"
-          >
-            <option value="ALL">Semua Mapel</option>
-            {subjects.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.nama}
-              </option>
-            ))}
-          </Select>
-          <div className="hidden sm:flex rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5">
-            <button
-              onClick={() => setViewMode('grid')}
-              className={`rounded-lg p-2 cursor-pointer ${
-                viewMode === 'grid' ? 'bg-emerald-50 text-emerald-700' : 'text-[var(--text-muted)]'
-              }`}
-              aria-label="Tampilan grid"
+
+          {campuses.length > 1 && (
+            <div className="lg:col-span-2">
+              <Select
+                value={campusFilter}
+                onChange={(e) => {
+                  setCampusFilter(e.target.value);
+                  setKelasFilter('ALL');
+                }}
+                aria-label="Filter kampus"
+              >
+                <option value="ALL">Semua Kampus</option>
+                {campuses.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.nama}
+                  </option>
+                ))}
+              </Select>
+            </div>
+          )}
+
+          <div className={campuses.length > 1 ? 'lg:col-span-2' : 'lg:col-span-3'}>
+            <Select
+              value={kelasFilter}
+              onChange={(e) => setKelasFilter(e.target.value)}
+              aria-label="Filter kelas"
             >
-              <LayoutGrid className="h-4 w-4" />
-            </button>
-            <button
-              onClick={() => setViewMode('list')}
-              className={`rounded-lg p-2 cursor-pointer ${
-                viewMode === 'list' ? 'bg-emerald-50 text-emerald-700' : 'text-[var(--text-muted)]'
-              }`}
-              aria-label="Tampilan daftar"
+              <option value="ALL">Semua Kelas</option>
+              {availableClasses.map((k) => (
+                <option key={k.id} value={k.id}>
+                  {k.nama}
+                </option>
+              ))}
+            </Select>
+          </div>
+
+          <div className={campuses.length > 1 ? 'lg:col-span-2' : 'lg:col-span-3'}>
+            <Select
+              value={mapelFilter}
+              onChange={(e) => setMapelFilter(e.target.value)}
+              aria-label="Filter mata pelajaran"
             >
-              <List className="h-4 w-4" />
-            </button>
+              <option value="ALL">Semua Mapel</option>
+              {subjects.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.nama}
+                </option>
+              ))}
+            </Select>
+          </div>
+
+          <div className="flex items-center justify-between gap-2 lg:col-span-2 lg:justify-end">
+            {hasActiveFilters && (
+              <Button variant="ghost" size="sm" onClick={resetFilters}>
+                <RotateCcw className="h-3.5 w-3.5" />
+                Reset
+              </Button>
+            )}
+            <div className="flex rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1">
+              <button
+                type="button"
+                onClick={() => setViewMode('table')}
+                className={cn(
+                  'rounded-xl px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors',
+                  viewMode === 'table'
+                    ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300'
+                    : 'text-[var(--text-muted)]'
+                )}
+                aria-label="Tampilan tabel"
+              >
+                <List className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Tabel</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('grid')}
+                className={cn(
+                  'rounded-xl px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors',
+                  viewMode === 'grid'
+                    ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300'
+                    : 'text-[var(--text-muted)]'
+                )}
+                aria-label="Tampilan kartu"
+              >
+                <LayoutGrid className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Kartu</span>
+              </button>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Project Cards Grid / List */}
-      <div
-        className={
-          viewMode === 'grid'
-            ? 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4'
-            : 'space-y-3'
-        }
-      >
-        {filtered.slice(0, 60).map((project) => {
-          const techTags = (project.teknologi ?? '')
-            .split(',')
-            .map((t) => t.trim())
-            .filter(Boolean)
-            .slice(0, 4);
+        <div className="flex items-center justify-between text-xs text-[var(--text-muted)] pt-1 border-t border-[var(--border-subtle)]/70">
+          <span className="inline-flex items-center gap-1.5">
+            <SlidersHorizontal className="h-3.5 w-3.5 text-emerald-600" />
+            Menampilkan{' '}
+            <strong className="text-[var(--text-primary)]">
+              {filtered.length === 0 ? 0 : startIndex + 1}–
+              {Math.min(startIndex + pageSize, filtered.length)}
+            </strong>{' '}
+            dari <strong className="text-[var(--text-primary)]">{formatNumber(filtered.length)}</strong> proyek
+          </span>
+          <span>
+            Halaman {safePage} / {totalPages}
+          </span>
+        </div>
+      </Card>
 
-          return (
-            <Card
-              key={project.id}
-              className="p-5 flex flex-col justify-between gap-4 hover:border-emerald-300 dark:hover:border-emerald-700 transition-all"
-            >
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <Badge tone="teal">{project.jenis_project}</Badge>
-                    <Badge tone="slate">{project.mapelNama}</Badge>
+      {/* Main Content */}
+      {filtered.length === 0 ? (
+        <EmptyState
+          icon={<FolderKanban className="h-6 w-6" />}
+          title="Tidak Ada Proyek Ditemukan"
+          description="Coba ubah atau reset filter yang aktif untuk melihat daftar proyek lainnya."
+          action={
+            hasActiveFilters ? (
+              <Button variant="secondary" onClick={resetFilters}>
+                <RotateCcw className="h-4 w-4" />
+                Reset Filter
+              </Button>
+            ) : undefined
+          }
+        />
+      ) : viewMode === 'table' ? (
+        <Card className="overflow-hidden">
+          {/* Desktop Clean Scannable Table */}
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                  <th className="px-5 py-3.5">Proyek</th>
+                  <th className="px-4 py-3.5">Mapel &amp; Kategori</th>
+                  <th className="px-4 py-3.5">Kelas &amp; Kampus</th>
+                  <th className="px-4 py-3.5">Tenggat</th>
+                  <th className="px-4 py-3.5">Status</th>
+                  <th className="px-5 py-3.5 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border-subtle)]">
+                {paginated.map((project) => (
+                  <tr
+                    key={project.id}
+                    className="hover:bg-[var(--bg-subtle)]/45 transition-colors"
+                  >
+                    <td className="px-5 py-3.5 max-w-sm">
+                      <Link
+                        href={`/guru/projects/${project.id}`}
+                        className="font-bold text-[var(--text-primary)] hover:text-emerald-700 dark:hover:text-emerald-400 line-clamp-1"
+                      >
+                        {project.nama}
+                      </Link>
+                      {project.teknologi && (
+                        <p className="mt-0.5 text-xs text-[var(--text-muted)] truncate">
+                          {project.teknologi}
+                        </p>
+                      )}
+                    </td>
+                    <td className="px-4 py-3.5 whitespace-nowrap">
+                      <div className="font-semibold text-xs text-[var(--text-primary)]">
+                        {project.mapelNama}
+                      </div>
+                      <div className="text-[11px] text-[var(--text-muted)]">
+                        {project.jenis_project}
+                      </div>
+                    </td>
+                    <td className="px-4 py-3.5 whitespace-nowrap">
+                      <div className="font-semibold text-xs text-[var(--text-primary)]">
+                        {project.kelasNama}
+                      </div>
+                      <div className="text-[11px] text-[var(--text-muted)]">
+                        {project.campusNama}
+                      </div>
+                    </td>
+                    <td className="px-4 py-3.5 whitespace-nowrap text-xs text-[var(--text-secondary)]">
+                      {formatDateId(project.tanggal_selesai)}
+                    </td>
+                    <td className="px-4 py-3.5 whitespace-nowrap">
+                      <Badge tone={STATUS_TONE[project.status ?? 'DRAFT'] ?? 'slate'}>
+                        {STATUS_LABEL[project.status ?? 'DRAFT'] ?? project.status}
+                      </Badge>
+                    </td>
+                    <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                      <Link
+                        href={`/guru/projects/${project.id}`}
+                        className="inline-flex items-center rounded-xl bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/70 dark:text-emerald-300"
+                      >
+                        Kelola →
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Mobile Compact Rows (Single Clean Container — No Cluttered Card Wall) */}
+          <div className="md:hidden divide-y divide-[var(--border-subtle)]">
+            {paginated.map((project) => (
+              <Link
+                key={project.id}
+                href={`/guru/projects/${project.id}`}
+                className="block px-4 py-3.5 hover:bg-[var(--bg-subtle)]/50 transition-colors"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-[var(--text-primary)] line-clamp-1">
+                      {project.nama}
+                    </p>
+                    <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                      {project.mapelNama} · {project.kelasNama} · {project.campusNama}
+                    </p>
                   </div>
                   <Badge tone={STATUS_TONE[project.status ?? 'DRAFT'] ?? 'slate'}>
-                    {project.status ?? 'DRAFT'}
+                    {STATUS_LABEL[project.status ?? 'DRAFT'] ?? project.status}
                   </Badge>
                 </div>
-
-                <div>
-                  <h2 className="font-display text-base font-bold leading-snug line-clamp-2">
-                    {project.nama}
-                  </h2>
-                  <p className="mt-1 text-xs text-[var(--text-muted)]">
-                    {project.kelasNama} · {project.campusNama}
-                  </p>
+                <div className="mt-2 flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+                  <span className="inline-flex items-center gap-1">
+                    <Calendar className="h-3 w-3 text-emerald-600" />
+                    {formatDateId(project.tanggal_selesai)}
+                  </span>
+                  <span className="font-bold text-emerald-700 dark:text-emerald-400">
+                    Kelola →
+                  </span>
                 </div>
-
-                {techTags.length > 0 && (
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    {techTags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-lg bg-[var(--bg-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                )}
+              </Link>
+            ))}
+          </div>
+        </Card>
+      ) : (
+        /* Optional Grid View (Paginated to 12 clean cards) */
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {paginated.map((project) => (
+            <Card
+              key={project.id}
+              variant="clay"
+              className="clay-card-interactive p-5 flex flex-col justify-between gap-3.5"
+            >
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <Badge tone="teal">{project.mapelNama}</Badge>
+                  <Badge tone={STATUS_TONE[project.status ?? 'DRAFT'] ?? 'slate'}>
+                    {STATUS_LABEL[project.status ?? 'DRAFT'] ?? project.status}
+                  </Badge>
+                </div>
+                <h2 className="font-display text-base font-bold leading-snug line-clamp-2">
+                  {project.nama}
+                </h2>
+                <p className="text-xs text-[var(--text-muted)]">
+                  {project.kelasNama} · {project.campusNama}
+                </p>
               </div>
 
               <div className="flex items-center justify-between pt-3 border-t border-[var(--border-subtle)] text-xs">
@@ -306,21 +564,41 @@ export function ProjectsCatalog({
                 </span>
                 <Link
                   href={`/guru/projects/${project.id}`}
-                  className="font-bold text-emerald-600 hover:text-emerald-700"
+                  className="font-bold text-emerald-700 hover:underline dark:text-emerald-400"
                 >
-                  Kelola Project →
+                  Kelola →
                 </Link>
               </div>
             </Card>
-          );
-        })}
-      </div>
+          ))}
+        </div>
+      )}
 
-      {filtered.length === 0 && (
-        <Card className="p-10 text-center">
-          <FolderKanban className="mx-auto h-8 w-8 text-emerald-600 mb-2" />
-          <p className="text-sm font-semibold">Tidak ada project sesuai filter saat ini.</p>
-        </Card>
+      {/* Pagination Bar */}
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between gap-3 pt-1">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={safePage <= 1}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+          >
+            <ChevronLeft className="h-4 w-4" />
+            Sebelumnya
+          </Button>
+          <span className="text-xs font-semibold text-[var(--text-secondary)]">
+            Halaman {safePage} dari {totalPages}
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={safePage >= totalPages}
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+          >
+            Berikutnya
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+        </div>
       )}
 
       {/* Create Project Modal */}
@@ -330,6 +608,7 @@ export function ProjectsCatalog({
           onClick={() => setCreateOpen(false)}
         >
           <Card
+            variant="clay"
             className="w-full max-w-lg max-h-[90vh] overflow-y-auto p-6"
             onClick={(e) => e.stopPropagation()}
           >
@@ -346,7 +625,7 @@ export function ProjectsCatalog({
             </div>
             <form onSubmit={handleCreate} className="space-y-3.5">
               <div>
-                <label className="mb-1 block text-xs font-semibold">Nama Project</label>
+                <label className="mb-1 block text-xs font-semibold">Nama Proyek</label>
                 <Input
                   value={nama}
                   onChange={(e) => setNama(e.target.value)}
@@ -415,7 +694,7 @@ export function ProjectsCatalog({
                   rows={3}
                   value={deskripsi}
                   onChange={(e) => setDeskripsi(e.target.value)}
-                  placeholder="Ringkasan target project dan output yang diharapkan..."
+                  placeholder="Ringkasan target proyek dan hasil yang diharapkan..."
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -443,7 +722,7 @@ export function ProjectsCatalog({
                   Batal
                 </Button>
                 <Button type="submit" disabled={saving}>
-                  {saving ? 'Menyimpan...' : 'Simpan Project'}
+                  {saving ? 'Menyimpan...' : 'Simpan Proyek'}
                 </Button>
               </div>
             </form>
