@@ -465,7 +465,7 @@ export function PortfolioManager({
 
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-[var(--text-secondary)]">
-                Unggah Foto Bukti (otomatis WebP)
+                Unggah Foto Bukti
               </label>
               <label className="flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-dashed border-emerald-400 bg-emerald-50/40 px-3 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300">
                 <Upload className="h-4 w-4 shrink-0" />

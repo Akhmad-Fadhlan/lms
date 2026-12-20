@@ -28,7 +28,6 @@ export async function updateSession(request: NextRequest) {
     if (!isPublic && !pathname.startsWith('/api/')) {
       const loginUrl = request.nextUrl.clone();
       loginUrl.pathname = '/login';
-      loginUrl.searchParams.set('config', 'missing');
       return NextResponse.redirect(loginUrl);
     }
     return supabaseResponse;

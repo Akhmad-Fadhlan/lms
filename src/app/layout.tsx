@@ -25,7 +25,7 @@ const mono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: 'LMS PBL — SMP IDN Boarding School',
   description:
-    'Platform Learning Management System berbasis proyek untuk IoT, Robotik, Game & Multimedia lintas kampus SMP IDN.',
+    'Sistem manajemen pembelajaran berbasis proyek SMP IDN Boarding School.',
   manifest: '/manifest.webmanifest',
   icons: {
     icon: '/icons/icon.svg',

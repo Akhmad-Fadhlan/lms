@@ -240,7 +240,7 @@ export function SiswaSubmissionsManager({
       setExternalLinks(['']);
       setNotice({
         type: 'ok',
-        text: `Submission versi ${nextVersion} berhasil dikirim! Foto otomatis dioptimasi ke WebP.`,
+        text: `Submission versi ${nextVersion} berhasil dikirim.`,
       });
       router.refresh();
     } catch (err) {
@@ -271,7 +271,7 @@ export function SiswaSubmissionsManager({
             Kirim Submission / Revisi
           </h2>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-            Gambar akan otomatis dikompresi ke format WebP agar unggahan cepat dan hemat penyimpanan.
+            Unggah hasil proyek, lampiran berkas, atau tautan demonstrasi karya Anda.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-4 space-y-4">

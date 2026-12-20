@@ -74,7 +74,7 @@ export function ProfileManager({
       }
 
       setAvatarUrl(pub.publicUrl);
-      setNotice({ type: 'ok', text: 'Foto profil diperbarui dan dioptimasi ke WebP.' });
+      setNotice({ type: 'ok', text: 'Foto profil berhasil diperbarui.' });
       router.refresh();
     } catch (err) {
       setNotice({
@@ -159,7 +159,7 @@ export function ProfileManager({
           Profil & Keamanan Akun
         </h1>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          Kelola identitas akun, foto profil WebP, dan kata sandi Anda.
+          Kelola informasi akun, foto profil, dan kata sandi Anda.
         </p>
       </div>
 
