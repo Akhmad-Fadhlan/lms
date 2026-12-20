@@ -1,0 +1,18 @@
+{
+  "name": "LMS PBL — SMP IDN Boarding School",
+  "short_name": "LMS PBL IDN",
+  "description": "Sistem Manajemen Pembelajaran Berbasis Proyek untuk IoT, Robotik, Game & Multimedia",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8FAF9",
+  "theme_color": "#059669",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

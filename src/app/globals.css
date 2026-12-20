@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-canvas: #F5F9F7;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #EDF4F0;
+  --border-subtle: #DCE7E1;
+  --text-primary: #0F1F18;
+  --text-secondary: #435B50;
+  --text-muted: #6C8378;
+  --brand-primary: #059669;
+  --brand-primary-hover: #047857;
+  --brand-secondary: #0D9488;
+  --brand-soft: #ECFDF5;
+  --brand-soft-border: #A7F3D0;
+  --accent-gold: #D97706;
+  --accent-rose: #E11D48;
+}
+
+.dark {
+  --bg-canvas: #09120E;
+  --bg-surface: #101C17;
+  --bg-subtle: #162620;
+  --border-subtle: #1F352C;
+  --text-primary: #ECFDF5;
+  --text-secondary: #A7C4B8;
+  --text-muted: #6E8F81;
+  --brand-primary: #10B981;
+  --brand-primary-hover: #34D399;
+  --brand-secondary: #14B8A6;
+  --brand-soft: rgba(16, 185, 129, 0.14);
+  --brand-soft-border: rgba(16, 185, 129, 0.32);
+  --accent-gold: #FBBF24;
+  --accent-rose: #FB7185;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.safe-pb {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.safe-pt {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(5, 150, 105, 0.22);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(5, 150, 105, 0.4);
+}
+
+/* A4 Print Studio Rules for Rapor Digital & Rapor Project */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .print-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+  .page-break {
+    page-break-before: always;
+    break-before: page;
+  }
+}

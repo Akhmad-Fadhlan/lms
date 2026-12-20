@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Next.js
+.next/
+out/
+build/
+coverage/
+
+# Environment variables (NEVER commit secrets)
+.env
+.env.local
+.env.*.local
+
+# Legacy data dumps & raw uploads (stored in Supabase Storage, not Git)
+supabase/seed_legacy/
+supabase/convert_mysql_to_pg.mjs
+uploads/
+
+# OS & logs
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+.vercel
