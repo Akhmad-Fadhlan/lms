@@ -11,6 +11,11 @@ export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = searchParams.get('next');
+  const isConfigMissing =
+    searchParams.get('config') === 'missing' ||
+    !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    (!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY &&
+      !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
 
   const [email, setEmail] = React.useState('');
   const [password, setPassword] = React.useState('');
@@ -131,6 +136,21 @@ export function LoginForm() {
           <p className="mt-1.5 text-sm text-[var(--text-muted)]">
             Masuk menggunakan akun sekolah Anda untuk melanjutkan.
           </p>
+
+          {isConfigMissing && (
+            <div
+              role="alert"
+              className="mt-5 flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-3 text-xs text-amber-800 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200"
+            >
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+              <span>
+                Konfigurasi server belum lengkap. Atur variabel{' '}
+                <code className="font-mono font-semibold">NEXT_PUBLIC_SUPABASE_URL</code> dan{' '}
+                <code className="font-mono font-semibold">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> di
+                Environment Variables Vercel, lalu lakukan <strong>Redeploy</strong>.
+              </span>
+            </div>
+          )}
 
           {error && (
             <div
