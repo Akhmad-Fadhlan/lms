@@ -36,7 +36,7 @@ export function getSidebarGroups(role: UserRole): readonly NavGroup[] {
       {
         title: 'Utama',
         items: [
-          { label: 'Dashboard', href: '/admin/dashboard', icon: 'dashboard' },
+          { label: 'Beranda', href: '/admin/dashboard', icon: 'dashboard' },
           { label: 'Kampus', href: '/admin/campuses', icon: 'campus' },
           { label: 'Kelas', href: '/campus/kelas', icon: 'kelas' },
           { label: 'Akademik', href: '/admin/akademik', icon: 'akademik' },
@@ -52,18 +52,18 @@ export function getSidebarGroups(role: UserRole): readonly NavGroup[] {
       {
         title: 'Pembelajaran',
         items: [
-          { label: 'Projects', href: '/guru/projects', icon: 'projects' },
-          { label: 'Review Submission', href: '/guru/submissions', icon: 'submissions' },
-          { label: 'Assessment', href: '/guru/assessment', icon: 'assessment' },
-          { label: 'Progress', href: '/progress', icon: 'progress' },
+          { label: 'Proyek', href: '/guru/projects', icon: 'projects' },
+          { label: 'Periksa Tugas', href: '/guru/submissions', icon: 'submissions' },
+          { label: 'Penilaian', href: '/guru/assessment', icon: 'assessment' },
+          { label: 'Perkembangan', href: '/progress', icon: 'progress' },
           { label: 'Rapor', href: '/rapor', icon: 'rapor' },
         ],
       },
       {
-        title: 'Sistem',
+        title: 'Administrasi',
         items: [
           { label: 'Laporan', href: '/admin/reports', icon: 'reports' },
-          { label: 'Audit Log', href: '/admin/audit', icon: 'audit' },
+          { label: 'Riwayat Aktivitas', href: '/admin/audit', icon: 'audit' },
         ],
       },
     ];
@@ -74,7 +74,7 @@ export function getSidebarGroups(role: UserRole): readonly NavGroup[] {
       {
         title: 'Utama',
         items: [
-          { label: 'Dashboard', href: '/campus/dashboard', icon: 'dashboard' },
+          { label: 'Beranda', href: '/campus/dashboard', icon: 'dashboard' },
           { label: 'Kampus', href: '/admin/campuses', icon: 'campus' },
           { label: 'Kelas', href: '/campus/kelas', icon: 'kelas' },
         ],
@@ -89,10 +89,10 @@ export function getSidebarGroups(role: UserRole): readonly NavGroup[] {
       {
         title: 'Pembelajaran',
         items: [
-          { label: 'Projects', href: '/guru/projects', icon: 'projects' },
-          { label: 'Review Submission', href: '/guru/submissions', icon: 'submissions' },
-          { label: 'Assessment', href: '/guru/assessment', icon: 'assessment' },
-          { label: 'Progress', href: '/progress', icon: 'progress' },
+          { label: 'Proyek', href: '/guru/projects', icon: 'projects' },
+          { label: 'Periksa Tugas', href: '/guru/submissions', icon: 'submissions' },
+          { label: 'Penilaian', href: '/guru/assessment', icon: 'assessment' },
+          { label: 'Perkembangan', href: '/progress', icon: 'progress' },
           { label: 'Rapor', href: '/rapor', icon: 'rapor' },
           { label: 'Laporan', href: '/campus/reports', icon: 'reports' },
         ],
@@ -106,15 +106,15 @@ export function getSidebarGroups(role: UserRole): readonly NavGroup[] {
         title: 'Mengajar',
         items: [
           { label: 'Kelas Saya', href: '/guru/kelas', icon: 'kelas' },
-          { label: 'Projects', href: '/guru/projects', icon: 'projects' },
-          { label: 'Review Submission', href: '/guru/submissions', icon: 'submissions' },
-          { label: 'Assessment', href: '/guru/assessment', icon: 'assessment' },
+          { label: 'Proyek', href: '/guru/projects', icon: 'projects' },
+          { label: 'Periksa Tugas', href: '/guru/submissions', icon: 'submissions' },
+          { label: 'Penilaian', href: '/guru/assessment', icon: 'assessment' },
         ],
       },
       {
         title: 'Pemantauan',
         items: [
-          { label: 'Progress', href: '/progress', icon: 'progress' },
+          { label: 'Perkembangan', href: '/progress', icon: 'progress' },
           { label: 'Rapor', href: '/rapor', icon: 'rapor' },
         ],
       },
@@ -123,19 +123,19 @@ export function getSidebarGroups(role: UserRole): readonly NavGroup[] {
 
   return [
     {
-      title: 'Ruang Belajarmu',
+      title: 'Belajar Saya',
       items: [
-        { label: 'Projects', href: '/siswa/projects', icon: 'projects' },
-        { label: 'Submission', href: '/siswa/submissions', icon: 'submissions' },
-        { label: 'Progress', href: '/siswa/progress', icon: 'progress' },
+        { label: 'Proyek Saya', href: '/siswa/projects', icon: 'projects' },
+        { label: 'Kumpul Tugas', href: '/siswa/submissions', icon: 'submissions' },
+        { label: 'Perkembangan', href: '/siswa/progress', icon: 'progress' },
         { label: 'Nilai', href: '/siswa/nilai', icon: 'assessment' },
       ],
     },
     {
       title: 'Portofolio & Rapor',
       items: [
-        { label: 'Portofolio Saya', href: '/siswa/portfolio', icon: 'portfolio' },
-        { label: 'Rapor Project', href: '/siswa/rapor/project', icon: 'rapor' },
+        { label: 'Portofolio', href: '/siswa/portfolio', icon: 'portfolio' },
+        { label: 'Rapor Proyek', href: '/siswa/rapor/project', icon: 'rapor' },
       ],
     },
   ];
@@ -144,18 +144,18 @@ export function getSidebarGroups(role: UserRole): readonly NavGroup[] {
 export function getMobileBottomNav(role: UserRole): readonly NavItem[] {
   if (role === 'SUPER_ADMIN') {
     return [
-      { label: 'Home', href: '/admin/dashboard', icon: 'dashboard' },
+      { label: 'Beranda', href: '/admin/dashboard', icon: 'dashboard' },
       { label: 'Kelas', href: '/campus/kelas', icon: 'kelas' },
-      { label: 'Projects', href: '/guru/projects', icon: 'projects' },
+      { label: 'Proyek', href: '/guru/projects', icon: 'projects' },
       { label: 'Rapor', href: '/rapor', icon: 'rapor' },
       { label: 'Profil', href: '/profile', icon: 'profile' },
     ];
   }
   if (role === 'ADMIN_CAMPUS') {
     return [
-      { label: 'Home', href: '/campus/dashboard', icon: 'dashboard' },
+      { label: 'Beranda', href: '/campus/dashboard', icon: 'dashboard' },
       { label: 'Siswa', href: '/campus/siswa', icon: 'siswa' },
-      { label: 'Projects', href: '/guru/projects', icon: 'projects' },
+      { label: 'Proyek', href: '/guru/projects', icon: 'projects' },
       { label: 'Rapor', href: '/rapor', icon: 'rapor' },
       { label: 'Profil', href: '/profile', icon: 'profile' },
     ];
@@ -163,17 +163,17 @@ export function getMobileBottomNav(role: UserRole): readonly NavItem[] {
   if (role === 'GURU') {
     return [
       { label: 'Kelas', href: '/guru/kelas', icon: 'kelas' },
-      { label: 'Projects', href: '/guru/projects', icon: 'projects' },
-      { label: 'Review', href: '/guru/submissions', icon: 'submissions' },
+      { label: 'Proyek', href: '/guru/projects', icon: 'projects' },
+      { label: 'Tugas', href: '/guru/submissions', icon: 'submissions' },
       { label: 'Nilai', href: '/guru/assessment', icon: 'assessment' },
       { label: 'Rapor', href: '/rapor', icon: 'rapor' },
     ];
   }
   return [
-    { label: 'Projects', href: '/siswa/projects', icon: 'projects' },
-    { label: 'Submit', href: '/siswa/submissions', icon: 'submissions' },
-    { label: 'Progress', href: '/siswa/progress', icon: 'progress' },
+    { label: 'Proyek', href: '/siswa/projects', icon: 'projects' },
+    { label: 'Kumpul', href: '/siswa/submissions', icon: 'submissions' },
+    { label: 'Progres', href: '/siswa/progress', icon: 'progress' },
     { label: 'Nilai', href: '/siswa/nilai', icon: 'assessment' },
-    { label: 'Portfolio', href: '/siswa/portfolio', icon: 'portfolio' },
+    { label: 'Portofolio', href: '/siswa/portfolio', icon: 'portfolio' },
   ];
 }

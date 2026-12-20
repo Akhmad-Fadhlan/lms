@@ -18,7 +18,7 @@ import {
   FolderKanban,
   Layers,
   Search,
-  Sparkles,
+  Trophy,
   Users,
 } from 'lucide-react';
 import {
@@ -144,31 +144,31 @@ export function ProgressAnalyticsView({
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text-primary)]">
-          {mode === 'SISWA' ? 'Progress Belajar Saya' : 'Analitik Progress PBL'}
+          {mode === 'SISWA' ? 'Perkembangan Belajar Saya' : 'Perkembangan Belajar'}
         </h1>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
           {mode === 'SISWA'
-            ? 'Pantau pencapaian project, level XP, lencana kompetensi, dan latihan Micro:bit Anda.'
-            : 'Pantau ketuntasan project dan capaian nilai per siswa, project, kelas, hingga antar kampus.'}
+            ? 'Lihat capaian proyek, poin XP, lencana, dan latihan Micro:bit Anda.'
+            : 'Pantau ketuntasan proyek dan nilai santri per siswa, proyek, kelas, dan kampus.'}
         </p>
       </div>
 
-      {/* Gamification Hero for Siswa */}
+      {/* Tactile Clay Gamification Hero for Siswa */}
       {mode === 'SISWA' && gamification && (
-        <Card className="p-5 bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-700 text-white border-0 shadow-md">
+        <div className="clay-hero-emerald p-5 sm:p-6 text-white">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold">
-                <Sparkles className="h-3.5 w-3.5" /> Level {gamification.level} •{' '}
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold shadow-[inset_0_1px_2px_rgba(255,255,255,0.25)]">
+                <Trophy className="h-3.5 w-3.5" /> Level {gamification.level} ·{' '}
                 {gamification.levelName}
               </div>
-              <h2 className="mt-2 font-mono-num text-3xl font-black">
+              <h2 className="mt-2.5 font-mono-num text-3xl font-black">
                 {gamification.xp} XP
               </h2>
               <p className="mt-1 text-xs text-emerald-100">
-                {gamification.progressToNextPct}% menuju target {gamification.nextLevelXp} XP
+                {gamification.progressToNextPct}% menuju {gamification.nextLevelXp} XP
               </p>
-              <div className="mt-2.5 h-2.5 w-full max-w-sm overflow-hidden rounded-full bg-white/20">
+              <div className="mt-2.5 h-2.5 w-full max-w-sm overflow-hidden rounded-full bg-black/20 shadow-inner">
                 <div
                   className="h-full rounded-full bg-amber-300 transition-all duration-500"
                   style={{ width: `${gamification.progressToNextPct}%` }}
@@ -176,14 +176,14 @@ export function ProgressAnalyticsView({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               {gamification.badges.map((b) => (
                 <div
                   key={b.code}
                   className={cn(
-                    'rounded-xl border px-3 py-2 text-center',
+                    'rounded-2xl border px-3 py-2.5 text-center transition-all',
                     b.unlocked
-                      ? 'border-amber-300/60 bg-white/15 text-white'
+                      ? 'border-amber-200/60 bg-white/15 text-white shadow-[inset_0_1px_2px_rgba(255,255,255,0.28),0_8px_16px_-8px_rgba(0,0,0,0.3)]'
                       : 'border-white/15 bg-black/15 text-white/50'
                   )}
                 >
@@ -193,34 +193,38 @@ export function ProgressAnalyticsView({
               ))}
             </div>
           </div>
-        </Card>
+        </div>
       )}
 
       {/* KPI Strip */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard
-          label="Rata-Rata Progress"
+          label="Rata-Rata Progres"
           value={`${avgProgress}%`}
-          sublabel="Ketuntasan project aktif"
-          icon={<Activity className="h-4 w-4" />}
+          sublabel="Ketuntasan proyek berjalan"
+          tone="emerald"
+          icon={<Activity className="h-5 w-5" />}
         />
         <StatCard
           label="Rata-Rata Nilai"
           value={avgScore > 0 ? formatDecimal(avgScore, 1) : '-'}
-          sublabel="Nilai terpublikasi"
-          icon={<Award className="h-4 w-4" />}
+          sublabel="Nilai resmi terpublikasi"
+          tone="amber"
+          icon={<Award className="h-5 w-5" />}
         />
         <StatCard
-          label="Total Project"
+          label="Total Proyek"
           value={projectGroups.length}
-          sublabel="Terpantau pada sistem"
-          icon={<FolderKanban className="h-4 w-4" />}
+          sublabel="Terdata pada periode ini"
+          tone="teal"
+          icon={<FolderKanban className="h-5 w-5" />}
         />
         <StatCard
-          label={mode === 'SISWA' ? 'Modul Micro:bit' : 'Siswa Terpantau'}
+          label={mode === 'SISWA' ? 'Modul Micro:bit' : 'Siswa Aktif'}
           value={mode === 'SISWA' ? microbitRows.length : siswaItems.length}
-          sublabel={mode === 'SISWA' ? 'Latihan terselesaikan' : 'Aktif mengikuti PBL'}
-          icon={mode === 'SISWA' ? <Cpu className="h-4 w-4" /> : <Users className="h-4 w-4" />}
+          sublabel={mode === 'SISWA' ? 'Latihan diselesaikan' : 'Mengikuti pembelajaran proyek'}
+          tone="emerald"
+          icon={mode === 'SISWA' ? <Cpu className="h-5 w-5" /> : <Users className="h-5 w-5" />}
         />
       </div>
 

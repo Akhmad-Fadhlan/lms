@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Award, Calendar, Cpu, FolderKanban, Sparkles } from 'lucide-react';
+import { Award, Calendar, Cpu, FolderKanban, Trophy } from 'lucide-react';
 import { requireUserContext } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { calculateStudentGamification } from '@/services/gamification.service';
@@ -47,24 +47,23 @@ export default async function SiswaProjectsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Gamification Hero Banner ("Ruang Belajarmu") */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-800 via-emerald-700 to-teal-700 p-6 sm:p-7 text-white shadow-md">
-        <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-emerald-300/20 blur-2xl" />
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+      {/* Tactile Clay Gamification Hero Banner */}
+      <div className="clay-hero-emerald p-6 sm:p-7 text-white">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-bold">
-              <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-bold shadow-[inset_0_1px_2px_rgba(255,255,255,0.25)]">
+              <Trophy className="h-3.5 w-3.5 text-amber-300" />
               Level {gamification.level} · {gamification.levelName}
             </div>
             <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">
               Halo, {user.nama}
             </h1>
             <p className="text-sm text-emerald-100/85">
-              Ruang Belajarmu · {user.campusName} · Selesaikan materi wajib dan kumpulkan proyek terbaikmu.
+              {user.campusName} · Pelajari materi proyek dan kumpulkan karya terbaikmu.
             </p>
           </div>
 
-          <div className="w-full lg:w-80 rounded-2xl bg-white/12 border border-white/15 backdrop-blur-md p-4 space-y-2.5">
+          <div className="w-full lg:w-80 rounded-2xl bg-white/12 border border-white/15 backdrop-blur-md p-4 space-y-2.5 shadow-[inset_0_1px_2px_rgba(255,255,255,0.25)]">
             <div className="flex items-center justify-between text-xs font-bold">
               <span>Progres XP</span>
               <span className="font-mono-num">

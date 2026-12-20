@@ -9,10 +9,10 @@ import {
   FileText,
   Image as ImageIcon,
   MessageSquare,
+  PenLine,
   RotateCcw,
   Search,
   Send,
-  Sparkles,
   Video,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
@@ -236,10 +236,10 @@ export function GuruSubmissionsStudio({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text-primary)]">
-            Review Submission Siswa
+            Periksa Tugas Siswa
           </h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Periksa lampiran karya, berikan umpan balik terarah, dan setujui atau minta revisi.
+            Tinjau karya santri, berikan masukan, lalu setujui atau minta revisi.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -462,9 +462,9 @@ export function GuruSubmissionsStudio({
                 {/* Review Composer */}
                 <Card className="p-5 space-y-3.5">
                   <div className="flex items-center gap-2">
-                    <Sparkles className="h-4 w-4 text-emerald-600" />
+                    <PenLine className="h-4 w-4 text-emerald-600" />
                     <h3 className="text-sm font-bold text-[var(--text-primary)]">
-                      Tulis Umpan Balik & Keputusan Review
+                      Catatan &amp; Keputusan Guru
                     </h3>
                   </div>
 

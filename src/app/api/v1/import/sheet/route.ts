@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { toGoogleSheetsCsvUrl } from '@/services/csv-import.service';
+import { parseCsvContent, toGoogleSheetsCsvUrl } from '@/services/csv-import.service';
 
-export async function POST(request: Request) {
+async function fetchGoogleSheetCsv(rawUrl: string) {
   const supabase = await createClient();
   const {
     data: { user },
@@ -15,24 +15,12 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: { url?: string };
-  try {
-    body = (await request.json()) as { url?: string };
-  } catch {
-    return NextResponse.json(
-      { success: false, error: 'Format payload tidak valid.' },
-      { status: 400 }
-    );
-  }
-
-  const rawUrl = (body.url ?? '').trim();
-  const normalizedUrl = toGoogleSheetsCsvUrl(rawUrl);
-
+  const normalizedUrl = toGoogleSheetsCsvUrl(rawUrl.trim());
   if (!normalizedUrl) {
     return NextResponse.json(
       {
         success: false,
-        error: 'URL harus merupakan tautan Google Sheets (docs.google.com/spreadsheets) yang valid.',
+        error: 'URL harus berupa tautan Google Sheets (docs.google.com/spreadsheets) yang valid.',
       },
       { status: 400 }
     );
@@ -57,7 +45,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           success: false,
-          error: `Gagal mengambil Google Sheet (HTTP ${upstream.status}). Pastikan akses sheet publik (Anyone with the link).`,
+          error: `Gagal mengambil Google Sheet (HTTP ${upstream.status}). Pastikan izin akses sheet bersifat publik.`,
         },
         { status: 502 }
       );
@@ -66,16 +54,39 @@ export async function POST(request: Request) {
     const csvText = await upstream.text();
     if (csvText.length > 2_000_000) {
       return NextResponse.json(
-        { success: false, error: 'Ukuran file CSV melebihi batas 2 MB.' },
+        { success: false, error: 'Ukuran berkas CSV melebihi batas 2 MB.' },
         { status: 413 }
       );
     }
 
-    return NextResponse.json({ success: true, data: { csv: csvText } });
+    const parsedCsv = parseCsvContent(csvText);
+    return NextResponse.json({
+      success: true,
+      rows: parsedCsv.rows,
+      data: { csv: csvText, headers: parsedCsv.headers, rows: parsedCsv.rows },
+    });
   } catch {
     return NextResponse.json(
       { success: false, error: 'Tidak dapat menghubungi Google Sheets.' },
       { status: 502 }
     );
   }
+}
+
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  return fetchGoogleSheetCsv(searchParams.get('url') ?? '');
+}
+
+export async function POST(request: Request) {
+  let body: { url?: string };
+  try {
+    body = (await request.json()) as { url?: string };
+  } catch {
+    return NextResponse.json(
+      { success: false, error: 'Format payload tidak valid.' },
+      { status: 400 }
+    );
+  }
+  return fetchGoogleSheetCsv(body.url ?? '');
 }

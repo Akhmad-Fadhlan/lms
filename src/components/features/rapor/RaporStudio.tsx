@@ -6,9 +6,9 @@ import {
   Award,
   BookOpen,
   FileText,
+  PenLine,
   Printer,
   Save,
-  Sparkles,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { classifyScaleFive } from '@/services/grading.service';
@@ -255,10 +255,10 @@ export function RaporStudio({
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text-primary)]">
-              Studio Rapor Digital & Project
+              Rapor Digital &amp; Proyek
             </h1>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              Pratinjau langsung format A4 dengan sampul Ikhwan/Akhwat, skala kompetensi 1–5, dan cetak PDF.
+              Pratinjau dokumen rapor A4, catatan wali kelas, dan cetak langsung ke PDF.
             </p>
           </div>
           <Button onClick={() => window.print()}>
@@ -336,7 +336,7 @@ export function RaporStudio({
           <Card className="p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-emerald-600" />
+                <PenLine className="h-4 w-4 text-emerald-600" />
                 <h2 className="text-sm font-bold text-[var(--text-primary)]">
                   Catatan Wali Kelas untuk {selectedSiswa.nama}
                 </h2>

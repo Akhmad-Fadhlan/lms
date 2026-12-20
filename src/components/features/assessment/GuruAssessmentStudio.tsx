@@ -316,10 +316,10 @@ export function GuruAssessmentStudio({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text-primary)]">
-            Penilaian Rubrik 1–5
+            Penilaian Proyek
           </h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Nilai kompetensi siswa secara terstruktur, hitung bobot otomatis, dan ekspor rekap Excel.
+            Berikan skor rubrik 1–5 untuk setiap indikator dan unduh rekap nilai Excel.
           </p>
         </div>
         <Button variant="secondary" onClick={handleExportExcel} disabled={filtered.length === 0}>
@@ -465,8 +465,8 @@ export function GuruAssessmentStudio({
           <div className="lg:col-span-8 space-y-4">
             {active ? (
               <>
-                {/* Sticky Score Summary Header */}
-                <Card className="p-5 bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-700 text-white border-0 shadow-md">
+                {/* Tactile Emerald Clay Score Summary Header */}
+                <div className="clay-hero-emerald p-5 sm:p-6 text-white">
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
                       <Avatar name={active.siswa_nama} src={active.siswa_photo} size="md" />
@@ -490,12 +490,12 @@ export function GuruAssessmentStudio({
                           {liveSummary.klasifikasi}
                         </p>
                       </div>
-                      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15 backdrop-blur text-2xl font-black">
+                      <div className="flex h-15 w-15 items-center justify-center rounded-2xl bg-white/15 backdrop-blur text-2xl font-black shadow-[inset_0_2px_3px_rgba(255,255,255,0.28)]">
                         {liveSummary.grade}
                       </div>
                     </div>
                   </div>
-                </Card>
+                </div>
 
                 {notice && (
                   <div
@@ -558,10 +558,10 @@ export function GuruAssessmentStudio({
                                           onClick={() => handleSetSubScore(sub.id, scale.skor)}
                                           title={scale.deskripsi}
                                           className={cn(
-                                            'flex flex-col items-center justify-center rounded-xl border py-2.5 px-1 transition-all cursor-pointer',
+                                            'flex flex-col items-center justify-center rounded-2xl border py-3 px-1 transition-all duration-150 cursor-pointer',
                                             picked
-                                              ? 'border-emerald-600 bg-emerald-600 text-white shadow-sm scale-[1.02]'
-                                              : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-emerald-400'
+                                              ? 'clay-btn-primary border-emerald-500 scale-[1.03]'
+                                              : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[0_4px_10px_-6px_rgba(6,78,59,0.14),inset_0_1px_2px_rgba(255,255,255,0.85)] hover:border-emerald-400 hover:-translate-y-0.5'
                                           )}
                                         >
                                           <span className="font-mono-num text-base font-extrabold">

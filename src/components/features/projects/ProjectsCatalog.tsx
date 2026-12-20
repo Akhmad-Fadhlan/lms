@@ -9,7 +9,6 @@ import {
   List,
   Plus,
   Search,
-  Sparkles,
   X,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
@@ -335,9 +334,11 @@ export function ProjectsCatalog({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-emerald-600" />
-                <h3 className="font-display text-lg font-bold">Buat Project Baru</h3>
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl clay-icon-emerald">
+                  <FolderKanban className="h-4 w-4" />
+                </div>
+                <h3 className="font-display text-lg font-bold">Buat Proyek Baru</h3>
               </div>
               <button onClick={() => setCreateOpen(false)} className="cursor-pointer">
                 <X className="h-5 w-5 text-[var(--text-muted)]" />

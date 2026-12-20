@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Bell, CheckCheck, ExternalLink, Sparkles } from 'lucide-react';
+import { Bell, CheckCheck, ExternalLink } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { Badge, Button, Card, EmptyState } from '@/components/ui/primitives';
 import { cn, formatRelativeTime } from '@/lib/utils';
@@ -91,10 +91,10 @@ export function NotificationsCenter({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text-primary)]">
-            Pusat Notifikasi
+            Notifikasi
           </h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Pembaruan langsung mengenai submission, revisi, penilaian, dan pengumuman akademik.
+            Pemberitahuan tugas masuk, revisi guru, nilai baru, dan informasi kelas.
           </p>
         </div>
         <Button
@@ -145,7 +145,7 @@ export function NotificationsCenter({
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1 min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <Sparkles className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                    <Bell className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
                     <h2 className="text-sm font-bold text-[var(--text-primary)]">
                       {item.title}
                     </h2>

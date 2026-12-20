@@ -66,19 +66,21 @@ export async function AdminDashboardView({ user }: { readonly user: AuthUserCont
   const completionPct =
     allProjects.length > 0 ? Math.round((activeProjects / allProjects.length) * 100) : 0;
 
+  const firstName = user.nama.split(' ')[0] ?? user.nama;
+
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-            {isSuper ? 'Ringkasan Lintas Kampus' : user.campusName}
+          <p className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+            {isSuper ? 'Seluruh Unit SMP IDN' : user.campusName}
           </p>
           <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">
-            Dashboard Ringkasan
+            Halo, {firstName}
           </h1>
           <p className="mt-1 text-sm text-[var(--text-muted)]">
-            Pantau progres pembelajaran berbasis proyek secara real-time.
+            Ringkasan kegiatan proyek, pengumpulan tugas, dan perkembangan santri hari ini.
           </p>
         </div>
         <div className="flex items-center gap-2.5 flex-wrap">
@@ -91,57 +93,61 @@ export async function AdminDashboardView({ user }: { readonly user: AuthUserCont
           <Link href="/guru/projects">
             <Button variant="primary" size="md">
               <Plus className="h-4 w-4" />
-              Kelola Project
+              Kelola Proyek
             </Button>
           </Link>
         </div>
       </div>
 
-      {/* KPI Bento Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+      {/* KPI Clay Bento Grid */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           label="Kampus Aktif"
           value={formatNumber(campuses.length)}
           sublabel={campuses.map((c) => c.kode).join(', ') || 'SMP IDN'}
-          icon={<Building2 className="h-4 w-4" />}
+          tone="emerald"
+          icon={<Building2 className="h-5 w-5" />}
         />
         <StatCard
           label="Siswa & Guru"
           value={formatNumber(totalSiswa + totalGuru)}
           sublabel={`${formatNumber(totalSiswa)} Siswa · ${formatNumber(totalGuru)} Guru`}
           trend="Aktif"
-          icon={<Users className="h-4 w-4" />}
+          tone="teal"
+          icon={<Users className="h-5 w-5" />}
         />
         <StatCard
-          label="Total Project"
+          label="Total Proyek"
           value={formatNumber(allProjects.length)}
-          sublabel={`${formatNumber(activeProjects)} Aktif/Selesai · ${formatNumber(draftProjects)} Draft`}
-          icon={<FolderKanban className="h-4 w-4" />}
+          sublabel={`${formatNumber(activeProjects)} Berjalan · ${formatNumber(draftProjects)} Draft`}
+          tone="amber"
+          icon={<FolderKanban className="h-5 w-5" />}
         />
         <StatCard
-          label="Project Berjalan"
+          label="Proyek Aktif"
           value={`${completionPct}%`}
-          sublabel="Rasio project aktif & selesai"
-          icon={<TrendingUp className="h-4 w-4" />}
+          sublabel="Rasio proyek berjalan & selesai"
+          tone="emerald"
+          icon={<TrendingUp className="h-5 w-5" />}
         />
       </div>
 
       {/* Charts + Submission Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <Card className="lg:col-span-8 p-5">
+        <Card variant="clay" className="lg:col-span-8 p-5 sm:p-6">
           <div className="flex items-center justify-between mb-4 gap-2">
             <div>
               <h2 className="font-display text-base font-bold">
-                Distribusi Project &amp; Siswa per Kampus
+                Distribusi Proyek &amp; Siswa per Kampus
               </h2>
               <p className="text-xs text-[var(--text-muted)]">
-                Perbandingan beban proyek dan peserta didik aktif
+                Perbandingan jumlah proyek dan peserta didik aktif
               </p>
             </div>
             <div className="flex items-center gap-3 text-xs font-semibold">
               <span className="flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-full bg-emerald-600" />
-                Project
+                Proyek
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-full bg-teal-600" />
@@ -152,18 +158,18 @@ export async function AdminDashboardView({ user }: { readonly user: AuthUserCont
           <CampusComparisonChart data={chartData} />
         </Card>
 
-        <Card className="lg:col-span-4 p-5 flex flex-col justify-between gap-4">
+        <Card variant="clay" className="lg:col-span-4 p-5 sm:p-6 flex flex-col justify-between gap-4">
           <div>
-            <h2 className="font-display text-base font-bold">Status Submission</h2>
+            <h2 className="font-display text-base font-bold">Status Tugas Masuk</h2>
             <p className="text-xs text-[var(--text-muted)]">
-              Ringkasan pengumpulan tugas siswa
+              Ringkasan pengumpulan tugas santri
             </p>
           </div>
 
           <div className="space-y-4">
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs font-semibold">
-                <Badge tone="amber">Menunggu Review</Badge>
+                <Badge tone="amber">Menunggu Periksa</Badge>
                 <span className="font-mono-num text-sm font-bold">{pendingSubs}</span>
               </div>
               <ProgressBar value={(pendingSubs / totalSubCount) * 100} />
@@ -179,7 +185,7 @@ export async function AdminDashboardView({ user }: { readonly user: AuthUserCont
 
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs font-semibold">
-                <Badge tone="emerald">Dinilai &amp; Lulus</Badge>
+                <Badge tone="emerald">Selesai Dinilai</Badge>
                 <span className="font-mono-num text-sm font-bold">{dinilaiSubs}</span>
               </div>
               <ProgressBar value={(dinilaiSubs / totalSubCount) * 100} />
@@ -188,23 +194,23 @@ export async function AdminDashboardView({ user }: { readonly user: AuthUserCont
 
           <Link href="/guru/submissions" className="block">
             <Button variant="secondary" className="w-full">
-              Buka Antrean Review →
+              Buka Antrean Tugas →
             </Button>
           </Link>
         </Card>
       </div>
 
-      {/* Recent Submissions (Desktop Table + Mobile Cards) */}
+      {/* Recent Submissions */}
       <Card className="overflow-hidden">
         <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border-subtle)]">
           <div>
             <h2 className="font-display text-base font-bold">Pengumpulan Terbaru</h2>
             <p className="text-xs text-[var(--text-muted)]">
-              Aktivitas submission terakhir dari siswa
+              Tugas terakhir yang dikumpulkan santri
             </p>
           </div>
-          <Link href="/progress" className="text-xs font-bold text-emerald-600 hover:underline">
-            Lihat Analitik →
+          <Link href="/progress" className="text-xs font-bold text-emerald-700 hover:underline dark:text-emerald-400">
+            Lihat Semua →
           </Link>
         </div>
 

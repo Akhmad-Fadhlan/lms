@@ -61,8 +61,8 @@ export default async function AdminReportsPage() {
 
   return (
     <ExecutiveReportsView
-      title="Laporan Eksekutif Multi-Kampus"
-      subtitle="Ringkasan performa akademik PBL seluruh unit SMP IDN Boarding School."
+      title="Laporan Antar Kampus"
+      subtitle="Ringkasan jumlah santri, proyek, dan capaian nilai di seluruh unit SMP IDN."
       rows={rows}
     />
   );

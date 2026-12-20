@@ -162,15 +162,15 @@ export function AppShell({
       >
         {/* Brand */}
         <div className="flex h-16 items-center gap-3 px-4 border-b border-[var(--border-subtle)]">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 text-white shadow-sm shadow-emerald-600/25">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl clay-btn-primary">
             <GraduationCap className="h-5 w-5" />
           </div>
           {!collapsed && (
             <div className="min-w-0">
               <div className="font-display text-sm font-extrabold tracking-tight truncate">
-                LMS PBL IDN
+                LMS SMP IDN
               </div>
-              <span className="inline-block rounded-md bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">
+              <span className="inline-block rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">
                 {getRoleLabel(user.role)}
               </span>
             </div>
@@ -182,7 +182,7 @@ export function AppShell({
           {sidebarGroups.map((group) => (
             <div key={group.title}>
               {!collapsed && (
-                <div className="px-2.5 mb-1.5 text-[10.5px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                <div className="px-3 mb-1.5 text-[10.5px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
                   {group.title}
                 </div>
               )}
@@ -195,10 +195,10 @@ export function AppShell({
                       href={item.href}
                       title={collapsed ? item.label : undefined}
                       className={cn(
-                        'flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm font-medium transition-all',
+                        'flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium transition-all duration-150',
                         active
-                          ? 'bg-emerald-50 text-emerald-700 font-semibold dark:bg-emerald-950/70 dark:text-emerald-300'
-                          : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]',
+                          ? 'bg-emerald-50 text-emerald-800 font-bold shadow-[inset_0_1px_2px_rgba(255,255,255,0.85),0_4px_10px_-6px_rgba(5,150,105,0.28)] border border-emerald-200/80 dark:bg-emerald-950/80 dark:text-emerald-200 dark:border-emerald-800/70'
+                          : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] border border-transparent',
                         collapsed && 'justify-center px-0'
                       )}
                     >
@@ -333,12 +333,12 @@ export function AppShell({
         </main>
       </div>
 
-      {/* Mobile App Mode: Role-Aware 5-Slot Bottom Navigation */}
+      {/* Mobile App Mode: Floating Tactile Clay Bottom Dock */}
       <nav
         aria-label="Navigasi Mobile"
-        className="no-print lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md safe-pb"
+        className="no-print lg:hidden fixed bottom-2.5 inset-x-3 z-30 rounded-[26px] clay-dock px-1.5 py-1.5"
       >
-        <div className="grid grid-cols-5 h-16 items-center px-1">
+        <div className="grid grid-cols-5 items-center gap-1">
           {mobileNav.map((item) => {
             const active = isRouteActive(item.href);
             return (
@@ -346,20 +346,13 @@ export function AppShell({
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  'flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition-colors',
+                  'flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl transition-all duration-150',
                   active
-                    ? 'text-emerald-600 dark:text-emerald-400 font-bold'
-                    : 'text-[var(--text-muted)] font-medium'
+                    ? 'clay-btn-primary font-bold'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] font-medium'
                 )}
               >
-                <div
-                  className={cn(
-                    'flex h-8 w-12 items-center justify-center rounded-full transition-colors',
-                    active && 'bg-emerald-50 dark:bg-emerald-950/80'
-                  )}
-                >
-                  <NavIcon name={item.icon} className="h-5 w-5" />
-                </div>
+                <NavIcon name={item.icon} className="h-[19px] w-[19px]" />
                 <span className="text-[10.5px] leading-none">{item.label}</span>
               </Link>
             );
