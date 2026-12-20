@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
+import { getSupabasePublicConfig } from '@/lib/supabase/env';
 
 export type UserRole = 'SUPER_ADMIN' | 'ADMIN_CAMPUS' | 'GURU' | 'SISWA';
 
@@ -20,10 +21,7 @@ export interface AuthUserContext {
 }
 
 export async function getCurrentUserContext(): Promise<AuthUserContext | null> {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key =
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const { url, key } = getSupabasePublicConfig();
 
   if (!url || !key) {
     return null;
