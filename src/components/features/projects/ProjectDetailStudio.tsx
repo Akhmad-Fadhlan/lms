@@ -230,8 +230,8 @@ export function ProjectDetailStudio({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Left: Indikator & Sub-Indikator Accordion */}
         <div className="lg:col-span-8 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-lg font-bold">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-base sm:text-lg font-bold">
               Indikator, Rubrik &amp; Materi Pembelajaran
             </h2>
             <Badge tone={Math.abs(totalBobot - 100) < 0.01 ? 'emerald' : 'amber'}>

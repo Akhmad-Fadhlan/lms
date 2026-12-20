@@ -633,7 +633,7 @@ export function ProjectsCatalog({
                   required
                 />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="mb-1 block text-xs font-semibold">Kategori</label>
                   <Select
@@ -658,7 +658,7 @@ export function ProjectsCatalog({
                   </Select>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="mb-1 block text-xs font-semibold">Kampus</label>
                   <Select value={campusId} onChange={(e) => setCampusId(e.target.value)}>
@@ -697,7 +697,7 @@ export function ProjectsCatalog({
                   placeholder="Ringkasan target proyek dan hasil yang diharapkan..."
                 />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="mb-1 block text-xs font-semibold">Mulai</label>
                   <Input

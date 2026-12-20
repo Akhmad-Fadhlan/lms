@@ -270,11 +270,11 @@ export function AppShell({
         )}
       >
         {/* Sticky Top Header (Desktop & Mobile App Bar) */}
-        <header className="no-print sticky top-0 z-20 flex h-14 sm:h-16 items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 backdrop-blur-md px-4 sm:px-6 safe-pt">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <header className="no-print sticky top-0 z-20 flex min-h-14 sm:min-h-16 items-center justify-between gap-2 sm:gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md px-3 sm:px-6 py-2">
+          <div className="flex flex-1 items-center gap-2 sm:gap-2.5 min-w-0">
             <button
               onClick={() => setDrawerOpen(true)}
-              className="lg:hidden flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
+              className="lg:hidden flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] cursor-pointer"
               aria-label="Buka menu"
             >
               <Menu className="h-5 w-5" />
@@ -282,17 +282,17 @@ export function AppShell({
 
             <button
               onClick={() => setCmdOpen(true)}
-              className="flex items-center gap-2.5 h-9 sm:h-10 w-44 sm:w-72 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 px-3 text-xs sm:text-sm text-[var(--text-muted)] hover:border-emerald-400 transition-colors cursor-pointer"
+              className="flex flex-1 sm:flex-none items-center gap-2 h-10 sm:w-72 min-w-0 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/75 px-3 text-xs sm:text-sm text-[var(--text-muted)] hover:border-emerald-400 transition-colors cursor-pointer"
             >
               <Search className="h-4 w-4 shrink-0 text-emerald-600" />
-              <span className="truncate flex-1 text-left">Cari menu, project, siswa...</span>
+              <span className="truncate flex-1 text-left">Cari menu...</span>
               <kbd className="hidden sm:inline-flex items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 text-[10px] font-semibold">
                 ⌘K
               </kbd>
             </button>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {user.activeAcademicYear && (
               <Badge tone="emerald" className="hidden md:inline-flex">
                 TA {user.activeAcademicYear.nama}
@@ -302,7 +302,7 @@ export function AppShell({
 
             <button
               onClick={toggleTheme}
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] cursor-pointer"
+              className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] cursor-pointer"
               aria-label="Ubah tema"
             >
               {darkMode ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4" />}
@@ -310,7 +310,7 @@ export function AppShell({
 
             <Link
               href="/notifications"
-              className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
+              className="relative flex h-10 w-10 items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
               aria-label="Notifikasi"
             >
               <Bell className="h-4 w-4" />
@@ -327,8 +327,8 @@ export function AppShell({
           </div>
         </header>
 
-        {/* Page Body (extra bottom padding on mobile for floating App Bottom Nav) */}
-        <main className="flex-1 px-4 py-5 sm:px-6 lg:px-8 pb-24 lg:pb-8 max-w-[1440px] w-full mx-auto">
+        {/* Page Body (extra bottom padding on mobile so floating dock never overlaps content) */}
+        <main className="flex-1 min-w-0 px-3.5 py-4 sm:px-6 sm:py-6 lg:px-8 pb-28 lg:pb-8 max-w-[1440px] w-full mx-auto">
           {children}
         </main>
       </div>
@@ -336,9 +336,9 @@ export function AppShell({
       {/* Mobile App Mode: Floating Tactile Clay Bottom Dock */}
       <nav
         aria-label="Navigasi Mobile"
-        className="no-print lg:hidden fixed bottom-2.5 inset-x-3 z-30 rounded-[26px] clay-dock px-1.5 py-1.5"
+        className="no-print lg:hidden fixed bottom-[max(0.65rem,env(safe-area-inset-bottom))] inset-x-2.5 z-30 rounded-[24px] clay-dock px-1.5 py-1.5"
       >
-        <div className="grid grid-cols-5 items-center gap-1">
+        <div className="grid grid-cols-5 items-center gap-0.5">
           {mobileNav.map((item) => {
             const active = isRouteActive(item.href);
             return (
@@ -346,14 +346,16 @@ export function AppShell({
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  'flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl transition-all duration-150',
+                  'flex min-w-0 flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-2xl transition-all duration-150',
                   active
                     ? 'clay-btn-primary font-bold'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] font-medium'
                 )}
               >
-                <NavIcon name={item.icon} className="h-[19px] w-[19px]" />
-                <span className="text-[10.5px] leading-none">{item.label}</span>
+                <NavIcon name={item.icon} className="h-[18px] w-[18px] shrink-0" />
+                <span className="w-full truncate text-center text-[10px] leading-none">
+                  {item.label}
+                </span>
               </Link>
             );
           })}

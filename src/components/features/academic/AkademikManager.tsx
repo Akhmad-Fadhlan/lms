@@ -153,24 +153,24 @@ export function AkademikManager({
         </p>
       </div>
 
-      {/* Segmented Tabs */}
-      <div className="inline-flex rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 gap-1">
+      {/* Segmented Tabs (Wraps cleanly on mobile phones) */}
+      <div className="flex flex-wrap sm:inline-flex rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 gap-1 w-full sm:w-auto">
         {[
           { key: 'ta' as const, label: `Tahun Ajaran (${years.length})`, icon: Calendar },
           { key: 'smt' as const, label: `Semester (${semesters.length})`, icon: Layers },
-          { key: 'mapel' as const, label: `Mata Pelajaran (${subjects.length})`, icon: BookOpen },
+          { key: 'mapel' as const, label: `Mapel (${subjects.length})`, icon: BookOpen },
         ].map(({ key, label, icon: Icon }) => (
           <button
             key={key}
             onClick={() => setTab(key)}
-            className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+            className={`flex flex-1 sm:flex-none items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
               tab === key
-                ? 'bg-emerald-600 text-white shadow-sm'
+                ? 'clay-btn-primary'
                 : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]'
             }`}
           >
-            <Icon className="h-4 w-4" />
-            <span>{label}</span>
+            <Icon className="h-4 w-4 shrink-0" />
+            <span className="truncate">{label}</span>
           </button>
         ))}
       </div>
@@ -195,7 +195,7 @@ export function AkademikManager({
                   required
                 />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="mb-1 block text-xs font-semibold">Tanggal Mulai</label>
                   <Input
@@ -274,7 +274,7 @@ export function AkademikManager({
                   <option value="GENAP">GENAP</option>
                 </Select>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="mb-1 block text-xs font-semibold">Mulai</label>
                   <Input

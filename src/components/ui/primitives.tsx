@@ -238,15 +238,15 @@ export function StatCard({
   readonly tone?: ClayTone;
 }) {
   return (
-    <div className="clay-card clay-card-interactive p-4 sm:p-5 flex flex-col justify-between gap-3">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-bold tracking-wide text-[var(--text-secondary)]">
+    <div className="clay-card clay-card-interactive min-w-0 p-3.5 sm:p-5 flex flex-col justify-between gap-2.5 sm:gap-3">
+      <div className="flex items-start justify-between gap-2 min-w-0">
+        <span className="text-[11px] sm:text-xs font-bold leading-snug tracking-wide text-[var(--text-secondary)] break-words">
           {label}
         </span>
         {icon && (
           <div
             className={cn(
-              'flex h-10 w-10 items-center justify-center rounded-2xl shrink-0',
+              'flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-xl sm:rounded-2xl shrink-0',
               CLAY_ICON_CLASS[tone]
             )}
           >
@@ -254,14 +254,16 @@ export function StatCard({
           </div>
         )}
       </div>
-      <div className="flex items-baseline gap-2 flex-wrap">
-        <span className="font-mono-num text-2xl sm:text-3xl font-extrabold text-[var(--text-primary)] tracking-tight">
+      <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap min-w-0">
+        <span className="font-mono-num text-xl sm:text-3xl font-extrabold text-[var(--text-primary)] tracking-tight leading-none">
           {value}
         </span>
         {trend && <Badge tone="emerald">{trend}</Badge>}
       </div>
       {sublabel && (
-        <p className="text-xs text-[var(--text-muted)] truncate">{sublabel}</p>
+        <p className="text-[11px] sm:text-xs text-[var(--text-muted)] line-clamp-2 leading-snug">
+          {sublabel}
+        </p>
       )}
     </div>
   );

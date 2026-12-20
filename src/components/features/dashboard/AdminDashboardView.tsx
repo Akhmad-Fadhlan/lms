@@ -100,13 +100,13 @@ export async function AdminDashboardView({ user }: { readonly user: AuthUserCont
       </div>
 
       {/* KPI Clay Bento Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <StatCard
           label="Kampus Aktif"
           value={formatNumber(campuses.length)}
           sublabel={campuses.map((c) => c.kode).join(', ') || 'SMP IDN'}
           tone="emerald"
-          icon={<Building2 className="h-5 w-5" />}
+          icon={<Building2 className="h-4 w-4 sm:h-5 sm:w-5" />}
         />
         <StatCard
           label="Siswa & Guru"
@@ -114,28 +114,28 @@ export async function AdminDashboardView({ user }: { readonly user: AuthUserCont
           sublabel={`${formatNumber(totalSiswa)} Siswa · ${formatNumber(totalGuru)} Guru`}
           trend="Aktif"
           tone="teal"
-          icon={<Users className="h-5 w-5" />}
+          icon={<Users className="h-4 w-4 sm:h-5 sm:w-5" />}
         />
         <StatCard
           label="Total Proyek"
           value={formatNumber(allProjects.length)}
           sublabel={`${formatNumber(activeProjects)} Berjalan · ${formatNumber(draftProjects)} Draft`}
           tone="amber"
-          icon={<FolderKanban className="h-5 w-5" />}
+          icon={<FolderKanban className="h-4 w-4 sm:h-5 sm:w-5" />}
         />
         <StatCard
           label="Proyek Aktif"
           value={`${completionPct}%`}
           sublabel="Rasio proyek berjalan & selesai"
           tone="emerald"
-          icon={<TrendingUp className="h-5 w-5" />}
+          icon={<TrendingUp className="h-4 w-4 sm:h-5 sm:w-5" />}
         />
       </div>
 
       {/* Charts + Submission Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <Card variant="clay" className="lg:col-span-8 p-5 sm:p-6">
-          <div className="flex items-center justify-between mb-4 gap-2">
+        <Card variant="clay" className="lg:col-span-8 p-4 sm:p-6 min-w-0">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-2">
             <div>
               <h2 className="font-display text-base font-bold">
                 Distribusi Proyek &amp; Siswa per Kampus

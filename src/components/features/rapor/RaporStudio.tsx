@@ -379,7 +379,7 @@ export function RaporStudio({
         <div className="mx-auto max-w-[210mm] space-y-6">
           {/* A4 Cover Header Banner */}
           <div className="print-a4-sheet overflow-hidden rounded-2xl border border-emerald-200/80 bg-white text-slate-900 shadow-lg dark:border-emerald-900">
-            <div className="relative overflow-hidden bg-gradient-to-br from-emerald-800 via-emerald-700 to-teal-700 px-8 py-9 text-white">
+            <div className="relative overflow-hidden bg-gradient-to-br from-emerald-800 via-emerald-700 to-teal-700 px-5 py-6 sm:px-8 sm:py-9 text-white">
               {coverUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -388,12 +388,12 @@ export function RaporStudio({
                   className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20 mix-blend-overlay"
                 />
               )}
-              <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-                <div className="space-y-1.5">
+              <div className="relative flex flex-col gap-4 sm:gap-6 sm:flex-row sm:items-center sm:justify-between">
+                <div className="space-y-1.5 min-w-0">
                   <span className="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold tracking-wider uppercase">
                     {selectedSiswa.campus_nama} • {isAkhwat ? 'Unit Akhwat' : 'Unit Ikhwan'}
                   </span>
-                  <h2 className="text-2xl font-black tracking-tight">
+                  <h2 className="text-lg sm:text-2xl font-black tracking-tight">
                     {mode === 'DIGITAL'
                       ? 'LAPORAN CAPAIAN KOMPETENSI IT'
                       : 'PORTOFOLIO & RAPOR PROJECT PBL'}
@@ -403,18 +403,18 @@ export function RaporStudio({
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3 rounded-2xl bg-white/10 p-3 backdrop-blur-sm border border-white/20">
+                <div className="flex items-center gap-3 rounded-2xl bg-white/10 p-3 backdrop-blur-sm border border-white/20 min-w-0">
                   <Avatar
                     name={selectedSiswa.nama}
                     src={selectedSiswa.photo_url}
-                    size="lg"
+                    size="md"
                   />
-                  <div>
-                    <p className="text-sm font-extrabold">{selectedSiswa.nama}</p>
-                    <p className="text-xs text-emerald-100">
+                  <div className="min-w-0">
+                    <p className="text-sm font-extrabold truncate">{selectedSiswa.nama}</p>
+                    <p className="text-xs text-emerald-100 truncate">
                       NIS: {selectedSiswa.nis ?? '-'}
                     </p>
-                    <p className="text-xs text-emerald-100">
+                    <p className="text-xs text-emerald-100 truncate">
                       Kelas: {selectedSiswa.kelas_nama}
                     </p>
                   </div>
@@ -423,11 +423,11 @@ export function RaporStudio({
             </div>
 
             {/* Body */}
-            <div className="p-6 sm:p-8 space-y-6">
+            <div className="p-4 sm:p-8 space-y-5 sm:space-y-6">
               {mode === 'DIGITAL' ? (
                 <>
                   {/* Overall Summary Strip */}
-                  <div className="grid grid-cols-3 gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
                     <div>
                       <p className="text-[11px] font-bold uppercase text-emerald-800">
                         Rata-Rata Skala 1–5
@@ -596,7 +596,7 @@ export function RaporStudio({
               )}
 
               {/* Footer Signature Block */}
-              <div className="grid grid-cols-2 gap-8 border-t border-slate-200 pt-6 text-center text-xs text-slate-700">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 border-t border-slate-200 pt-6 text-center text-xs text-slate-700">
                 <div>
                   <p>Mengetahui,</p>
                   <p className="font-bold">Kepala Sekolah {selectedSiswa.campus_nama}</p>

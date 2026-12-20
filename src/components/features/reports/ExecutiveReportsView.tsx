@@ -105,7 +105,7 @@ export function ExecutiveReportsView({
       </div>
 
       <Card className="overflow-hidden">
-        <div className="overflow-x-auto">
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
@@ -113,7 +113,7 @@ export function ExecutiveReportsView({
                 <th className="px-4 py-3.5 text-right">Siswa</th>
                 <th className="px-4 py-3.5 text-right">Guru</th>
                 <th className="px-4 py-3.5 text-right">Kelas</th>
-                <th className="px-4 py-3.5 text-right">Project</th>
+                <th className="px-4 py-3.5 text-right">Proyek</th>
                 <th className="px-4 py-3.5 text-right">Nilai Terbit</th>
                 <th className="px-5 py-3.5 w-52">Rata-Rata Capaian</th>
               </tr>
@@ -151,6 +151,29 @@ export function ExecutiveReportsView({
               ))}
             </tbody>
           </table>
+        </div>
+
+        {/* Mobile Clean Stacked Report Rows */}
+        <div className="md:hidden divide-y divide-[var(--border-subtle)]">
+          {rows.map((r) => (
+            <div key={r.campusId} className="p-4 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-bold text-sm text-[var(--text-primary)]">
+                  {r.campusNama}
+                </span>
+                <Badge tone={r.avgScore >= 80 ? 'emerald' : 'teal'}>
+                  Nilai {r.avgScore > 0 ? formatDecimal(r.avgScore, 1) : '-'}
+                </Badge>
+              </div>
+              <ProgressBar value={r.avgScore} />
+              <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-[var(--text-muted)]">
+                <span>Siswa: <strong className="text-[var(--text-primary)]">{formatNumber(r.totalSiswa)}</strong></span>
+                <span>Guru: <strong className="text-[var(--text-primary)]">{formatNumber(r.totalGuru)}</strong></span>
+                <span>Kelas: <strong className="text-[var(--text-primary)]">{formatNumber(r.totalKelas)}</strong></span>
+                <span>Proyek: <strong className="text-[var(--text-primary)]">{formatNumber(r.totalProjects)}</strong></span>
+              </div>
+            </div>
+          ))}
         </div>
       </Card>
     </div>

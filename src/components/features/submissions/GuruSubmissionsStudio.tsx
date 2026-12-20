@@ -277,7 +277,7 @@ export function GuruSubmissionsStudio({
       ) : (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           {/* Left Queue Pane */}
-          <Card className="p-3.5 lg:col-span-4 flex flex-col gap-3 max-h-[76vh]">
+          <Card className="p-3.5 lg:col-span-4 flex flex-col gap-3 max-h-[38vh] lg:max-h-[76vh]">
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
               <Input

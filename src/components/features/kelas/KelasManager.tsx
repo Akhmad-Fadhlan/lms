@@ -252,29 +252,31 @@ export function KelasManager({
         </div>
       )}
 
-      {/* Compact Clay KPI Strip */}
-      <div className="grid grid-cols-3 gap-3 sm:gap-4">
+      {/* Compact Clay KPI Strip (2+1 on mobile so cards never collide) */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
         <StatCard
           label="Kelas Tampil"
           value={formatNumber(summary.totalKelas)}
-          sublabel={`Dari ${classes.length} total rombel`}
+          sublabel={`Dari ${classes.length} rombel`}
           tone="emerald"
-          icon={<BookOpen className="h-5 w-5" />}
+          icon={<BookOpen className="h-4 w-4 sm:h-5 sm:w-5" />}
         />
         <StatCard
           label="Siswa Aktif"
           value={formatNumber(summary.totalSiswa)}
-          sublabel="Terdaftar di rombel terpilih"
+          sublabel="Rombel terpilih"
           tone="teal"
-          icon={<Users className="h-5 w-5" />}
+          icon={<Users className="h-4 w-4 sm:h-5 sm:w-5" />}
         />
-        <StatCard
-          label="Keterisian"
-          value={`${summary.occupancy}%`}
-          sublabel="Rata-rata kapasitas kelas"
-          tone="amber"
-          icon={<GraduationCap className="h-5 w-5" />}
-        />
+        <div className="col-span-2 sm:col-span-1">
+          <StatCard
+            label="Keterisian"
+            value={`${summary.occupancy}%`}
+            sublabel="Rata-rata kapasitas kelas"
+            tone="amber"
+            icon={<GraduationCap className="h-4 w-4 sm:h-5 sm:w-5" />}
+          />
+        </div>
       </div>
 
       {/* Unified Smart Filter Bar */}
@@ -613,7 +615,7 @@ export function KelasManager({
                   ))}
                 </Select>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="mb-1 block text-xs font-semibold">Nama Kelas</label>
                   <Input
@@ -632,7 +634,7 @@ export function KelasManager({
                   />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="mb-1 block text-xs font-semibold">Tingkat</label>
                   <Select value={tingkat} onChange={(e) => setTingkat(e.target.value)}>

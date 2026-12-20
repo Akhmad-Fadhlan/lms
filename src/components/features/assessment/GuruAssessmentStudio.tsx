@@ -390,7 +390,7 @@ export function GuruAssessmentStudio({
       ) : (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           {/* Student List */}
-          <Card className="p-3 lg:col-span-4 max-h-[75vh] overflow-y-auto space-y-2">
+          <Card className="p-3 lg:col-span-4 max-h-[38vh] lg:max-h-[75vh] overflow-y-auto space-y-2">
             {filtered.length === 0 ? (
               <p className="py-8 text-center text-xs text-[var(--text-muted)]">
                 Tidak ada siswa pada filter ini.
@@ -548,7 +548,7 @@ export function GuruAssessmentStudio({
                                       Bobot {sub.bobot}%
                                     </span>
                                   </div>
-                                  <div className="grid grid-cols-5 gap-2">
+                                  <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
                                     {RUBRIC_SCALE_ITEMS.map((scale) => {
                                       const picked = selectedSkor === scale.skor;
                                       return (
@@ -558,7 +558,7 @@ export function GuruAssessmentStudio({
                                           onClick={() => handleSetSubScore(sub.id, scale.skor)}
                                           title={scale.deskripsi}
                                           className={cn(
-                                            'flex flex-col items-center justify-center rounded-2xl border py-3 px-1 transition-all duration-150 cursor-pointer',
+                                            'flex min-w-0 flex-col items-center justify-center rounded-2xl border py-2.5 sm:py-3 px-1 transition-all duration-150 cursor-pointer',
                                             picked
                                               ? 'clay-btn-primary border-emerald-500 scale-[1.03]'
                                               : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[0_4px_10px_-6px_rgba(6,78,59,0.14),inset_0_1px_2px_rgba(255,255,255,0.85)] hover:border-emerald-400 hover:-translate-y-0.5'
